@@ -7,6 +7,7 @@ import Skills from "./components/sections/Skills";
 import Projects from "./components/sections/Projects";
 import Contact from "./components/sections/Contact";
 import Footer from "./components/layout/Footer";
+import Education from "./components/sections/Education";
 
 const App = () => {
   return (
@@ -16,6 +17,7 @@ const App = () => {
         <main>
           <Hero />
           <About />
+          <Education/>
           <Skills />
           <Projects />
           <Contact />

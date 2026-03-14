@@ -1,33 +1,41 @@
 import React, { useState, memo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Github, Instagram, Send, Mail, MapPin, Phone, Download, ArrowUpRight, Code2, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
+import {
+  Github, Instagram, Linkedin, Send,
+  Mail, MapPin, Phone, Download,
+  ArrowUpRight, Code2, ChevronRight,
+} from "lucide-react";
 import { PERSONAL_INFO, SOCIAL_LINKS, NAV_LINKS } from "../../utils/constants";
 import { useLanguage } from "../../contexts/LanguageContext";
-import FadeIn, { EASE } from "../animations/FadeIn";
+import FadeIn from "../animations/FadeIn";
 
 /* Font constants */
 const F_SANS = "'DM Sans', system-ui, -apple-system, sans-serif";
-const F_MONO = "'DM Mono', 'Fira Mono', monospace";
+const F_MONO = "'DM Mono', monospace";
 
 /* Viewport config */
 const VP = { once: false, amount: 0.2 };
 
-/* ── Framer variants ── */
+/* Framer variants */
 const vStaggerWrap = {
-  hidden:  {},
+  hidden: {},
   visible: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
 };
+
 const vStaggerChild = {
-  hidden:  { opacity: 0, y: 22 },
+  hidden: { opacity: 0, y: 22 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
 };
 
-/* ── GoldText helper ── */
+/* Gold text helper */
 const GoldText = ({ children }) => (
-  <span style={{
-    background: 'linear-gradient(135deg, #c8a96e, #e8c880, #a8824a)',
-    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-  }}>
+  <span
+    style={{
+      background: "linear-gradient(135deg, #c8a96e, #e8c880, #a8824a)",
+      WebkitBackgroundClip: "text",
+      WebkitTextFillColor: "transparent",
+    }}
+  >
     {children}
   </span>
 );
@@ -35,21 +43,22 @@ const GoldText = ({ children }) => (
 const Footer = () => {
   const { language } = useLanguage();
   const personalInfo = PERSONAL_INFO[language];
-  const navLinks     = NAV_LINKS[language];
-  const t = (u, e)   => language === "uz" ? u : e;
+  const navLinks = NAV_LINKS[language];
+  const t = (u, e) => (language === "uz" ? u : e);
 
   const socialLinks = [
-    { Icon: Github,    href: SOCIAL_LINKS.github,    label: "GitHub",    sub: t("Kod", "Code") },
-    { Icon: Send,      href: SOCIAL_LINKS.telegram,  label: "Telegram",  sub: t("Yozing", "Message") },
+    { Icon: Github, href: SOCIAL_LINKS.github, label: "GitHub", sub: t("Kod", "Code") },
+    { Icon: Send, href: SOCIAL_LINKS.telegram, label: "Telegram", sub: t("Yozing", "Message") },
     { Icon: Instagram, href: SOCIAL_LINKS.instagram, label: "Instagram", sub: t("Kuzating", "Follow") },
+    { Icon: Linkedin, href: SOCIAL_LINKS.linkedin, label: "LinkedIn", sub: t("Profil", "Profile") },
   ];
 
   const techStack = ["React.js", "Next.js", "Tailwind CSS", "TypeScript"];
 
   const handleResumeDownload = () => {
     const a = Object.assign(document.createElement("a"), {
-      href: "/UlugbekGofurjonov.pdf",
-      download: "Ulug'bek G'ofurjonov Frontend Developer Resume.pdf",
+      href: "/Sanat-Abdalov-Resume.pdf", // ← your real resume file
+      download: "Sanat Abdalov - Frontend Developer Resume.pdf",
     });
     document.body.appendChild(a);
     a.click();
@@ -57,20 +66,19 @@ const Footer = () => {
   };
 
   return (
-    <footer
-      className="relative w-full overflow-hidden"
-      style={{ background: "#faf9f6", color: "#0f0f0f" }}
-    >
-      {/* ── Decorative top border ── */}
+    <footer className="relative w-full overflow-hidden" style={{ background: "#faf9f6", color: "#0f0f0f" }}>
+      {/* Decorative top border */}
       <motion.div
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: 1.2, ease: "easeInOut" }}
         className="absolute top-0 left-0 right-0 h-[1px] origin-left"
-        style={{ background: "linear-gradient(90deg, transparent 0%, rgba(200,169,110,0.5) 30%, rgba(200,169,110,0.85) 50%, rgba(200,169,110,0.5) 70%, transparent 100%)" }}
+        style={{
+          background: "linear-gradient(90deg, transparent 0%, rgba(200,169,110,0.5) 30%, rgba(200,169,110,0.85) 50%, rgba(200,169,110,0.5) 70%, transparent 100%)",
+        }}
       />
 
-      {/* ── Ambient glow ── */}
+      {/* Ambient glows */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 0.09, scale: 1 }}
@@ -86,7 +94,7 @@ const Footer = () => {
         style={{ background: "radial-gradient(ellipse, rgba(200,169,110,0.06) 0%, transparent 70%)" }}
       />
 
-      {/* ── Dot grid ── */}
+      {/* Dot grid */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.022]"
         style={{
@@ -96,10 +104,7 @@ const Footer = () => {
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-
-        {/* ══════════════════════════════
-            TOP BAND — CTA
-        ══════════════════════════════ */}
+        {/* TOP CTA BAND */}
         <FadeIn y={30} duration={700} once={false} threshold={0.06} className="mt-14 sm:mt-16">
           <motion.div
             whileHover={{ scale: 1.01 }}
@@ -112,22 +117,15 @@ const Footer = () => {
           >
             {/* Inner glow */}
             <motion.div
-              animate={{ 
-                scale: [1, 1.05, 1],
-                opacity: [0.1, 0.15, 0.1]
-              }}
-              transition={{ 
-                duration: 8, 
-                repeat: Infinity,
-                repeatType: "reverse"
-              }}
+              animate={{ scale: [1, 1.05, 1], opacity: [0.1, 0.15, 0.1] }}
+              transition={{ duration: 8, repeat: Infinity, repeatType: "reverse" }}
               className="pointer-events-none absolute -top-10 -right-10 h-[220px] w-[220px] rounded-full"
               style={{ background: "radial-gradient(circle, rgba(200,169,110,0.1) 0%, transparent 70%)" }}
             />
 
             <div className="relative flex flex-col items-center justify-between gap-6 text-center sm:gap-8 lg:flex-row lg:text-left">
               <div className="max-w-xl">
-                <motion.p 
+                <motion.p
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={VP}
@@ -157,13 +155,13 @@ const Footer = () => {
                 >
                   {t(
                     "G'oyangizni haqiqatga aylantirish uchun men bilan bog'laning! Tez orada sizga javob beraman.",
-                    "Contact me to turn your idea into reality! I will get back to you soon.",
+                    "Contact me to turn your idea into reality! I will get back to you soon."
                   )}
                 </motion.p>
               </div>
 
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:flex-shrink-0">
-                {/* Primary CTA — gold gradient */}
+                {/* Primary CTA */}
                 <motion.a
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.97 }}
@@ -185,7 +183,7 @@ const Footer = () => {
                   <ArrowUpRight size={14} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </motion.a>
 
-                {/* Secondary — Resume download */}
+                {/* Resume */}
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.97 }}
@@ -210,9 +208,7 @@ const Footer = () => {
           </motion.div>
         </FadeIn>
 
-        {/* ══════════════════════════════
-            MAIN 3-COL GRID
-        ══════════════════════════════ */}
+        {/* MAIN 3-COL GRID */}
         <motion.div
           variants={vStaggerWrap}
           initial="hidden"
@@ -220,8 +216,7 @@ const Footer = () => {
           viewport={VP}
           className="mt-14 sm:mt-18 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10 xl:gap-14 pb-14 sm:pb-18 lg:pb-20"
         >
-
-          {/* ── COL 1: Brand ── */}
+          {/* COL 1: Brand */}
           <motion.div variants={vStaggerChild} className="sm:col-span-2 lg:col-span-1">
             <div className="mb-4 flex items-center gap-3">
               <motion.div
@@ -253,13 +248,13 @@ const Footer = () => {
             </p>
 
             <div className="flex flex-col gap-2.5">
-              <ContactItem Icon={Mail}  href={`mailto:${personalInfo.email}`}  value={personalInfo.email} label={t("Email", "Email")} />
+              <ContactItem Icon={Mail} href={`mailto:${personalInfo.email}`} value={personalInfo.email} label={t("Email", "Email")} />
               <ContactItem Icon={Phone} href={`tel:${personalInfo.phone.replace(/\s/g, "")}`} value={personalInfo.phone} label={t("Telefon", "Phone")} />
               <ContactItem Icon={MapPin} value={personalInfo.location} label={t("Manzil", "Location")} />
             </div>
           </motion.div>
 
-          {/* ── COL 2: Nav + Stack ── */}
+          {/* COL 2: Nav + Stack */}
           <motion.div variants={vStaggerChild}>
             <SectionLabel>{t("Sahifalar", "Pages")}</SectionLabel>
             <ul className="mt-5 flex flex-col gap-1">
@@ -306,14 +301,11 @@ const Footer = () => {
             </div>
           </motion.div>
 
-          {/* ── COL 3: Social ── */}
+          {/* COL 3: Social */}
           <motion.div variants={vStaggerChild}>
             <SectionLabel>{t("Ijtimoiy Tarmoqlar", "Social Media")}</SectionLabel>
             <p className="mt-3 mb-6 text-sm leading-relaxed" style={{ fontFamily: F_SANS, color: "#888" }}>
-              {t(
-                "Loyihalarim va yangilanishlarni kuzatib boring.",
-                "Follow my projects and updates.",
-              )}
+              {t("Loyihalarim va yangilanishlarni kuzatib boring.", "Follow my projects and updates.")}
             </p>
             <div className="flex flex-col gap-2.5">
               {socialLinks.map((item, i) => (
@@ -329,10 +321,9 @@ const Footer = () => {
               ))}
             </div>
           </motion.div>
-
         </motion.div>
 
-        {/* ══ BOTTOM COPYRIGHT ONLY ══ */}
+        {/* BOTTOM COPYRIGHT */}
         <div className="border-t pt-8 pb-6" style={{ borderColor: "rgba(200,169,110,0.15)" }}>
           <FadeIn y={10} delay={300} once={false} threshold={0.06}>
             <motion.div
@@ -342,12 +333,13 @@ const Footer = () => {
             >
               <p className="text-xs" style={{ fontFamily: F_SANS, color: "#aaa" }}>
                 © {new Date().getFullYear()}{" "}
-                <span className="font-medium" style={{ color: "#6b6b6b" }}>{personalInfo.name}</span>
+                <span className="font-medium" style={{ color: "#6b6b6b" }}>
+                  {personalInfo.name}
+                </span>
               </p>
             </motion.div>
           </FadeIn>
         </div>
-
       </div>
 
       <style>{`
@@ -368,7 +360,7 @@ const Footer = () => {
   );
 };
 
-/* ── Contact item ── */
+/* ── Helpers (unchanged) ── */
 const ContactItem = memo(({ Icon, href, value, label }) => {
   const [hov, setHov] = useState(false);
   const inner = (
@@ -395,16 +387,15 @@ const ContactItem = memo(({ Icon, href, value, label }) => {
         <Icon size={12} strokeWidth={2} style={{ color: hov ? "#fff" : "#c8a96e" }} />
       </motion.div>
       <div className="min-w-0 flex-1">
-        <p className="text-[9px] font-semibold uppercase mb-0.5" style={{ fontFamily: F_MONO, color: "#aaa" }}>{label}</p>
+        <p className="text-[9px] font-semibold uppercase mb-0.5" style={{ fontFamily: F_MONO, color: "#aaa" }}>
+          {label}
+        </p>
         <p className="text-xs truncate" style={{ fontFamily: F_SANS, color: hov ? "#0f0f0f" : "#6b6b6b" }}>
           {value}
         </p>
       </div>
       {href && (
-        <motion.div
-          animate={{ x: hov ? 1 : 0, y: hov ? -1 : 0 }}
-          transition={{ type: "spring", stiffness: 400 }}
-        >
+        <motion.div animate={{ x: hov ? 1 : 0, y: hov ? -1 : 0 }} transition={{ type: "spring", stiffness: 400 }}>
           <ArrowUpRight size={12} strokeWidth={2} style={{ color: hov ? "#c8a96e" : "transparent" }} />
         </motion.div>
       )}
@@ -422,7 +413,6 @@ const ContactItem = memo(({ Icon, href, value, label }) => {
 });
 ContactItem.displayName = "ContactItem";
 
-/* ── Social card ── */
 const SocialCard = memo(({ Icon, href, label, sub }) => {
   const [hov, setHov] = useState(false);
   return (
@@ -458,13 +448,12 @@ const SocialCard = memo(({ Icon, href, label, sub }) => {
         <p className="text-sm font-semibold" style={{ fontFamily: F_SANS, color: hov ? "#0f0f0f" : "#6b6b6b" }}>
           {label}
         </p>
-        <p className="text-[9px] mt-0.5" style={{ fontFamily: F_MONO, color: "#aaa" }}>{sub}</p>
+        <p className="text-[9px] mt-0.5" style={{ fontFamily: F_MONO, color: "#aaa" }}>
+          {sub}
+        </p>
       </div>
 
-      <motion.div
-        animate={{ x: hov ? 1 : 0, y: hov ? -1 : 0 }}
-        transition={{ type: "spring", stiffness: 400 }}
-      >
+      <motion.div animate={{ x: hov ? 1 : 0, y: hov ? -1 : 0 }} transition={{ type: "spring", stiffness: 400 }}>
         <ArrowUpRight size={14} strokeWidth={2} style={{ color: hov ? "#c8a96e" : "transparent" }} />
       </motion.div>
     </motion.a>
@@ -472,7 +461,6 @@ const SocialCard = memo(({ Icon, href, label, sub }) => {
 });
 SocialCard.displayName = "SocialCard";
 
-/* ── Section label ── */
 const SectionLabel = ({ children }) => (
   <motion.div
     initial={{ opacity: 0 }}
@@ -489,10 +477,7 @@ const SectionLabel = ({ children }) => (
       className="h-px max-w-[20px] flex-1 origin-left"
       style={{ background: "rgba(200,169,110,0.5)" }}
     />
-    <span
-      className="text-[10px] font-semibold uppercase tracking-[0.18em]"
-      style={{ fontFamily: F_MONO, color: "#c8a96e" }}
-    >
+    <span className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ fontFamily: F_MONO, color: "#c8a96e" }}>
       {children}
     </span>
     <motion.div
@@ -506,7 +491,6 @@ const SectionLabel = ({ children }) => (
   </motion.div>
 );
 
-/* ── Tech badge ── */
 const TechBadge = ({ children }) => {
   const [hov, setHov] = useState(false);
   return (

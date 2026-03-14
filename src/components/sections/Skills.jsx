@@ -13,24 +13,32 @@ const BRAND = {
   "React":        "#61DAFB",
   "Next.js":      "#111111",
   "Tailwind CSS": "#06B6D4",
-  "GitHub":       "#5a5a5a",
   "TypeScript":   "#3178C6",
-  "Figma":        "#F24E1E",
+  "Vite":         "#F9C74F",
+  "Node.js":      "#5FA04E",
   "Git":          "#F05032",
+  "Vercel":       "#000000",
+  // Business skills will automatically use your gold brand color (beautiful distinction)
+  default:        "#c8a96e"
 };
-const gc = (name) => BRAND[name] || "#c8a96e";
+const gc = (name) => BRAND[name] || BRAND.default;
 
 /* ── Manual proficiency ── */
 const PROFICIENCY = {
   "HTML":         100,
   "CSS":          100,
-  "JavaScript":   91,
-  "React":        90,
-  "Next.js":      90,
-  "Tailwind CSS": 94,
-  "GitHub":       96,
+  "JavaScript":   95,
+  "TypeScript":   85,
+  "React":        95,
+  "Next.js":      85,
+  "Tailwind CSS": 98,
+  "Vite":         95,
+  "Node.js":      65,
+  "Git":          95,
+  "Vercel":       95,
+  // Business skills default to 85% (still looks strong)
 };
-const toPct = (name) => PROFICIENCY[name] || 80;
+const toPct = (name) => PROFICIENCY[name] || 85;
 
 /* ── Variants ── */
 const vStaggerWrap = {
@@ -63,11 +71,18 @@ export default function Skills() {
   const uz = language === "uz";
   const t  = (u, e) => uz ? u : e;
 
+  // Split into two groups (based on ID from your data.js)
+  const technicalSkills = list.filter(s => s.id <= 11);
+  const businessSkills  = list.filter(s => s.id > 11);
+
   const stats = [
-    { v: list.length,        l: t("Texnologiya",   "Technologies") },
-    { v: t("5 Oy", "5 Mon"), l: t("Max Tajriba",   "Max Exp")      },
-    { v: "100%",             l: t("Ishtiyoq",      "Passion")      },
+    { v: list.length,             l: t("Ko'nikma", "Skills") },
+    { v: t("5+ yil", "5+ Years"), l: t("Tajriba", "Experience") },
+    { v: "100%",                  l: t("Ishtiyoq", "Passion") },
   ];
+
+  const technicalTitle = t("Texnik Ko'nikmalar", "Technical Skills");
+  const businessTitle  = t("Biznes & Rahbarlik Ko'nikmalar", "Business & Leadership Skills");
 
   return (
     <section id="skills" className="relative w-full overflow-hidden">
@@ -109,12 +124,12 @@ export default function Skills() {
               fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.0, color: "#0f0f0f",
             }}
           >
-            {t("Foydalanadigan ", "Tech ")}
+            {t("Mening ", "My ")}
             <span style={{
               background: "linear-gradient(135deg,#c8a96e,#a8824a)",
               WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
             }}>
-              {t("Texnologiyalarim", "Stack")}
+              {t("Ko'nikmalarim", "Skills")}
             </span>
           </motion.h2>
 
@@ -123,13 +138,13 @@ export default function Skills() {
             className="sk-sans mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#6b6b6b] sm:text-lg"
           >
             {t(
-              "Veb-ishlab chiqishda qo'llaydigan zamonaviy texnologiyalar",
-              "Modern technologies I use in web development"
+              "Texnik va biznes sohasidagi kuchli ko'nikmalarim",
+              "Technical + Business skills that make me a complete candidate"
             )}
           </motion.p>
         </motion.div>
 
-        {/* ════ STATS — har doim 3 kolonna ════ */}
+        {/* ════ STATS ════ */}
         <FadeIn delay={0} duration={500} y={16} ease={EASE.smooth} once={false} threshold={0.1}>
           <motion.div
             className="mb-14 sm:mb-16 grid grid-cols-3 gap-3 sm:gap-4 max-w-sm mx-auto sm:max-w-md"
@@ -173,9 +188,18 @@ export default function Skills() {
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
         />
 
-        {/* ════ SKILL ROWS ════ */}
-        <div>
-          {list.length > 0 ? list.map((skill, i) => (
+        {/* ════ TECHNICAL SKILLS GROUP ════ */}
+        <div className="mt-12">
+          <motion.h3
+            className="sk-sans mb-8 text-2xl font-bold text-[#0f0f0f] sm:text-3xl"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VP}
+          >
+            {technicalTitle}
+          </motion.h3>
+
+          {technicalSkills.length > 0 ? technicalSkills.map((skill, i) => (
             <FadeIn
               key={skill.id ?? i}
               delay={i * 45}
@@ -187,11 +211,41 @@ export default function Skills() {
             >
               <SkillRow skill={skill} index={i} />
             </FadeIn>
-          )) : (
-            <div className="py-16 text-center">
-              <p className="sk-sans text-[#9a9a9a]">{t("Yuklanmoqda...", "Loading...")}</p>
-            </div>
-          )}
+          )) : null}
+        </div>
+
+        {/* Small divider between groups */}
+        <motion.div
+          className="my-10 h-px w-full bg-[#e0dbd0] opacity-50"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={VP}
+        />
+
+        {/* ════ BUSINESS & LEADERSHIP GROUP ════ */}
+        <div className="mb-8">
+          <motion.h3
+            className="sk-sans mb-8 text-2xl font-bold text-[#0f0f0f] sm:text-3xl"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VP}
+          >
+            {businessTitle}
+          </motion.h3>
+
+          {businessSkills.length > 0 ? businessSkills.map((skill, i) => (
+            <FadeIn
+              key={skill.id ?? i}
+              delay={i * 45}
+              duration={580}
+              y={18}
+              ease={EASE.smooth}
+              once={false}
+              threshold={0.04}
+            >
+              <SkillRow skill={skill} index={i + 11} />
+            </FadeIn>
+          )) : null}
         </div>
 
         {/* ════ BOTTOM DIVIDER ════ */}
@@ -256,7 +310,7 @@ export default function Skills() {
 }
 
 /* ══════════════════════════════════════════════
-   SKILL ROW
+   SKILL ROW (unchanged — works for both groups)
 ══════════════════════════════════════════════ */
 const TOTAL_BARS  = 6;
 const BAR_HEIGHTS = [10, 14, 18, 24, 30, 36];

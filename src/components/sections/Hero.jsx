@@ -2,7 +2,7 @@ import { useState, useEffect, memo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, Download, MousePointer2, Sparkles,
-  Github, Send, Instagram,
+  Github, Send, Instagram,Linkedin
 } from "lucide-react";
 import { PERSONAL_INFO, STATS, SOCIAL_LINKS } from "../../utils/constants";
 import { scrollToSection } from "../../hooks/useScrollSpy";
@@ -11,9 +11,8 @@ import FadeIn from "../animations/FadeIn";
 
 /*
  ╔══════════════════════════════════════════════════════════╗
- ║  HERO  —  FadeIn + Framer Motion Premium Edition         ║
- ║  Animations: staggered reveal, spring physics            ║
- ║  Palette : #faf9f6 · #0f0f0f · #c8a96e                  ║
+ ║  HERO — Updated for SANAT ABDALOV (March 2026)           ║
+ ║  Now shows your real story: Tech + 5+ years Business     ║
  ╚══════════════════════════════════════════════════════════╝
 */
 
@@ -21,39 +20,28 @@ const SOCIALS = [
   { key: "github",    Icon: Github,    label: "GitHub",    href: SOCIAL_LINKS.github    },
   { key: "telegram",  Icon: Send,      label: "Telegram",  href: SOCIAL_LINKS.telegram  },
   { key: "instagram", Icon: Instagram, label: "Instagram", href: SOCIAL_LINKS.instagram },
+  { key: "linkedin",  Icon: Linkedin,  label: "LinkedIn",  href: SOCIAL_LINKS.linkedin  },
 ];
 
-/* ── Shared animation variants ── */
+/* ── Shared animation variants (unchanged) ── */
 const fadeUp = (delay = 0) => ({
   hidden:  { opacity: 0, y: 22 },
-  visible: {
-    opacity: 1, y: 0,
-    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1], delay },
-  },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1], delay } },
 });
 
 const fadeRight = (delay = 0) => ({
   hidden:  { opacity: 0, x: -16 },
-  visible: {
-    opacity: 1, x: 0,
-    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], delay },
-  },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], delay } },
 });
 
 const scaleIn = (delay = 0) => ({
   hidden:  { opacity: 0, scale: 0.90 },
-  visible: {
-    opacity: 1, scale: 1,
-    transition: { duration: 0.5, ease: [0.34, 1.56, 0.64, 1], delay },
-  },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: [0.34, 1.56, 0.64, 1], delay } },
 });
 
 const staggerContainer = {
   hidden:  { opacity: 0 },
-  visible: { 
-    opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.05 } 
-  },
+  visible: { opacity: 1, transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
 };
 
 const staggerItem = {
@@ -61,11 +49,10 @@ const staggerItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
 };
 
-/* Viewport config for FadeIn */
 const VP = { once: false, amount: 0.2 };
 
 /* ══════════════════════════════════════════════
-   MAIN
+   MAIN — UPDATED FOR YOU
 ══════════════════════════════════════════════ */
 export default function Hero() {
   const reduced      = useReducedMotion();
@@ -77,7 +64,8 @@ export default function Hero() {
   const [done,   setDone]   = useState(false);
   const [blink,  setBlink]  = useState(true);
 
-  const fullText = personalInfo.name ?? "Ulugbek Gofurjonov";
+  // ── YOUR REAL NAME + TYPING ──
+  const fullText = "Sanat Abdalov";
 
   useEffect(() => {
     setTyped(""); setDone(false);
@@ -92,7 +80,7 @@ export default function Hero() {
       }
     }, 88);
     return () => clearInterval(id);
-  }, [fullText]);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setBlink(v => !v), 520);
@@ -113,7 +101,7 @@ export default function Hero() {
       <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col
         px-5 pt-16 pb-10 sm:px-8 lg:px-10 lg:pt-20">
 
-        {/* ── Status badge ── */}
+        {/* Status badge */}
         <FadeIn y={15} duration={600} delay={0} once={false} threshold={0.2} className="mb-10 self-start">
           <motion.span
             className="inline-flex items-center gap-2 rounded-full border border-[#e0dbd0] bg-white/80 px-4 py-1.5 shadow-sm"
@@ -130,13 +118,13 @@ export default function Hero() {
           </motion.span>
         </FadeIn>
 
-        {/* ── Split layout ── */}
+        {/* Split layout */}
         <div className="flex flex-1 flex-col gap-12 lg:flex-row lg:items-center lg:gap-16 xl:gap-24">
 
-          {/* ════ LEFT ════ */}
+          {/* LEFT SIDE — YOUR STORY */}
           <div className="flex-1">
 
-            {/* Eyebrow */}
+            {/* Eyebrow — updated for you */}
             <FadeIn x={-15} duration={550} delay={60} once={false} threshold={0.2}>
               <div className="mb-5 flex items-center gap-3">
                 <motion.div
@@ -151,12 +139,12 @@ export default function Hero() {
                   transition={{ duration: 0.5, delay: 0.15 }}
                   className="h-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c8a96e]"
                 >
-                  Frontend Developer
+                  {language === "uz" ? "Frontend Developer" : "Frontend Developer"}
                 </motion.span>
               </div>
             </FadeIn>
 
-            {/* Name — typing */}
+            {/* Name — typing (now YOUR name) */}
             <FadeIn y={15} duration={600} delay={100} once={false} threshold={0.2}>
               <div className="relative">
                 <h1
@@ -170,7 +158,6 @@ export default function Hero() {
                   }}
                 >
                   {typed}
-                  {/* cursor */}
                   <span
                     style={{
                       display: "inline-block", 
@@ -186,7 +173,6 @@ export default function Hero() {
                     }}
                   />
                 </h1>
-                {/* underline */}
                 {done && (
                   <motion.div
                     className="absolute bottom-0 left-0 h-[3px] rounded-full"
@@ -199,7 +185,7 @@ export default function Hero() {
               </div>
             </FadeIn>
 
-            {/* Tagline */}
+            {/* Tagline — updated from YOUR resume */}
             <FadeIn y={15} duration={600} delay={160} once={false} threshold={0.2}>
               <motion.p
                 className="h-sans mb-8 max-w-lg text-base leading-relaxed text-[#6b6b6b] sm:text-lg"
@@ -207,7 +193,10 @@ export default function Hero() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.16 }}
               >
-                {personalInfo.tagline ?? "Crafting fast, beautiful & accessible digital experiences."}
+                {language === "uz" 
+                  ? "Natijaga yo‘naltirilgan Frontend Developer. 5+ yillik biznes operatsiyalari va rahbarlik tajribasi bilan texnik va biznesni bog‘layman."
+                  : "Results-oriented Frontend Developer with 5+ years of leadership in business operations. Bridging code and strategy to build trust-focused digital products."
+                }
               </motion.p>
             </FadeIn>
 
@@ -230,8 +219,8 @@ export default function Hero() {
                 <motion.div variants={staggerItem}>
                   <SecondaryBtn onClick={() => {
                     const a = Object.assign(document.createElement("a"), {
-                      href: "/UlugbekGofurjonov.pdf", 
-                      download: "Ulug'bek G'ofurjonov Frontend Developer Resume.pdf",
+                      href: "/Sanat-Abdalov-Resume.pdf", 
+                      download: "Sanat Abdalov - Frontend Developer Resume.pdf",
                     });
                     document.body.appendChild(a); 
                     a.click(); 
@@ -246,7 +235,7 @@ export default function Hero() {
             </FadeIn>
           </div>
 
-          {/* ════ RIGHT ════ */}
+          {/* RIGHT SIDE — Profile card updated */}
           <FadeIn y={20} duration={650} delay={180} once={false} threshold={0.2} className="w-full lg:w-[340px] xl:w-[380px]">
             <motion.div
               className="flex w-full flex-col gap-4"
@@ -254,7 +243,6 @@ export default function Hero() {
               initial="hidden"
               animate="visible"
             >
-
               {/* Profile card */}
               <motion.div variants={staggerItem}>
                 <motion.div
@@ -269,7 +257,7 @@ export default function Hero() {
                         {language === "uz" ? "Profil" : "Profile"}
                       </p>
                       <p className="h-sans text-lg font-bold text-[#0f0f0f]" style={{ letterSpacing: "-0.02em" }}>
-                        {personalInfo.name ?? "Ulugbek"}
+                        Sanat Abdalov
                       </p>
                     </div>
                     <motion.span
@@ -281,8 +269,8 @@ export default function Hero() {
                   </div>
 
                   {[
-                    { k: language === "uz" ? "Mutaxassislik" : "Specialty", v: "Frontend Development" },
-                    { k: language === "uz" ? "Joylashuv"    : "Location",  v: personalInfo.location ?? "Uzbekistan" },
+                    { k: language === "uz" ? "Mutaxassislik" : "Specialty", v: language === "uz" ? "Frontend Developer + Biznes Rahbari" : "Frontend Developer + Business Leader" },
+                    { k: language === "uz" ? "Joylashuv"    : "Location",  v: "Tashkent, Uzbekistan" },
                     { k: language === "uz" ? "Holat"        : "Status",    v: language === "uz" ? "Ochiq" : "Open to work", gold: true },
                   ].map(({ k, v, gold }, i) => (
                     <motion.div
@@ -300,7 +288,7 @@ export default function Hero() {
                 </motion.div>
               </motion.div>
 
-              {/* Stats — stagger */}
+              {/* Stats + Social (unchanged — looks great) */}
               <motion.div
                 className="grid grid-cols-3 gap-3"
                 variants={staggerContainer}
@@ -324,7 +312,6 @@ export default function Hero() {
                 ))}
               </motion.div>
 
-              {/* Social — horizontal chips with stagger */}
               <motion.div variants={staggerItem}>
                 <motion.div
                   className="h-glass rounded-2xl px-5 py-4"
@@ -358,12 +345,11 @@ export default function Hero() {
                   </motion.div>
                 </motion.div>
               </motion.div>
-
             </motion.div>
           </FadeIn>
         </div>
 
-        {/* ── Scroll indicator ── */}
+        {/* Scroll indicator */}
         <FadeIn y={15} duration={600} delay={480} once={false} threshold={0.2} className="mt-12 self-center">
           <motion.button
             onClick={() => scrollToSection("about")}
@@ -420,8 +406,7 @@ export default function Hero() {
   );
 }
 
-/* ── Sub-components ── */
-
+/* Sub-components (unchanged) */
 const Blob = memo(({ className, color, blur }) => (
   <div aria-hidden className={`pointer-events-none rounded-full ${className}`}
     style={{ background: color, filter: `blur(${blur}px)` }} />

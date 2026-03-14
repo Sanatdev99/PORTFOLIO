@@ -5,25 +5,10 @@ import {
   Briefcase, GraduationCap, Code2,
   Lightbulb, Target, Award,
 } from "lucide-react";
-import { PERSONAL_INFO } from "../../utils/constants";
 import { useLanguage } from "../../contexts/LanguageContext";
 import FadeIn, { EASE } from "../animations/FadeIn";
 
-/*
- ╔══════════════════════════════════════════════════════════╗
- ║  ABOUT  —  Framer Motion + FadeIn Premium Edition        ║
- ║                                                          ║
- ║  Animatsiya arxitekturasi:                               ║
- ║  • Header    → framer whileInView stagger (qayta ishlaydi)║
- ║  • Cards     → FadeIn once={false} y+fade               ║
- ║  • Journey   → framer stagger ichida (qayta ishlaydi)    ║
- ║  • Values    → FadeIn once={false} scale+y spring        ║
- ║  • Expertise → FadeIn once={false} + tag stagger         ║
- ║  • Hover     → whileHover spring physics                 ║
- ╚══════════════════════════════════════════════════════════╝
-*/
-
-/* ── Reusable variants ── */
+/* ── Reusable variants (unchanged) ── */
 const vFadeUp = {
   hidden:  { opacity: 0, y: 22 },
   visible: (delay = 0) => ({
@@ -58,79 +43,92 @@ const vScaleIn = {
   }),
 };
 
-/* ── Shared whileHover ── */
 const hLift   = { y: -4, transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } };
 const hLiftSm = { y: -2, transition: { duration: 0.25, ease: [0.34, 1.56, 0.64, 1] } };
 
-/* viewport — once: false so repeat on scroll */
 const VP = { once: false, amount: 0.15 };
 const VP_SM = { once: false, amount: 0.08 };
 
 /* ══════════════════════════════════════════════
-   MAIN
+   MAIN — UPDATED FOR SANAT ABDALOV
 ══════════════════════════════════════════════ */
 export default function About() {
-  const { language }        = useLanguage();
-  const personalInfo        = PERSONAL_INFO[language];
-  const [copied, setCopied] = useState(false);
+  const { language } = useLanguage();
   const uz = language === "uz";
-  const t  = (u, e) => (uz ? u : e);
+  const t  = (u, e) => uz ? u : e;
 
+  const [copied, setCopied] = useState(false);
+
+  // ── Real bio from your resume (bilingual) ──
+  const bio = [
+    t(
+      "Men natijaga yo‘naltirilgan Frontend Developer bo‘lib, AQSh avto-transport sohasida 5+ yillik rahbarlik va operatsion tajribaga egaman. 2025-yil mart oyidan to‘liq vaqtli veb-ishlab chiqishga o‘tdim va React, TypeScript, TailwindCSS yordamida tez, ishonchli va foydalanuvchiga yo‘naltirilgan ilovalar yarataman.",
+      "I'm a results-oriented Frontend Developer with over five years of leadership experience in the US auto-transportation industry. Since transitioning full-time into web development in March 2025, I specialize in building fast, scalable, and trust-focused applications using React, TypeScript, and TailwindCSS."
+    ),
+    t(
+      "Biznes va texnologiya o‘rtasidagi ko‘prik bo‘la olaman — mijozlar muammolarini hal qilish, ishonchni oshirish va real natijalarga erishish uchun kod yozaman.",
+      "My cross-functional experience allows me to bridge the gap between technical execution and business strategy. I'm a disciplined, fast learner with a deep drive to craft reliable, user-centered solutions that solve real-world problems and reduce customer friction."
+    ),
+  ];
+
+  // ── Real journey from your resume (timeline) ──
   const journey = [
     {
-      year:  "2025",
-      title: t("Frontend Development ni Boshlash", "Starting Frontend Development"),
-      desc:  t(
-        "Web development dunyosiga qiziqish paydo bo'ldi va HTML, CSS, JavaScript o'rganishni boshladim",
-        "Got interested in web development and started learning HTML, CSS and JavaScript"
+      year: "2020–2022",
+      title: t("Sales & Operations Specialist | US Star Trucking LLC", "Sales & Operations Specialist | US Star Trucking LLC"),
+      desc: t(
+        "B2B sotuv konversiyasini 5% dan 20% ga oshirdim. Yuqori hajmdagi operatsiyalar va mijozlar bilan uzoq muddatli hamkorliklarni boshqardim.",
+        "Increased sales conversion from 5% to 20% by educating high-stakes B2B clients. Managed high-volume operations and built long-term partnerships."
       ),
     },
     {
-      year:  "2026",
-      title: t("React.js ga O'tish", "Transition to React.js"),
-      desc:  t(
-        "React.js frameworkini o'rganib, zamonaviy SPA ilovalar yaratishni boshladim",
-        "Learned React.js and started creating modern Single Page Applications"
+      year: "2022–2025",
+      title: t("Co-Founder | Safe Side Transportation Inc", "Co-Founder | Safe Side Transportation Inc"),
+      desc: t(
+        "Kompaniya platformasini React + TailwindCSS bilan yaratdim va ishga tushirdim. Ishonch, obro‘ va mijoz tajribasiga e'tibor qaratdim.",
+        "Architected and deployed the company platform using React + TailwindCSS. Focused on building trust, reputation, and seamless client onboarding."
       ),
     },
     {
-      year:  "2026",
-      title: t("Next.js va Professional Rivojlanish", "Next.js & Professional Growth"),
-      desc:  t(
-        "Next.js orqali SSR va SEO-friendly ilovalar yaratishni o'rgandim. Hozir 10+ loyihaga ega",
-        "Learned SSR and SEO-friendly apps with Next.js. Currently have 10+ projects"
+      year: "2025 – Hozir",
+      title: t("Full-time Frontend Developer", "Full-time Frontend Developer"),
+      desc: t(
+        "React, TypeScript, Next.js va TailwindCSS bilan loyihalar yarataman. Biznes tajribamni texnologiyaga birlashtirib, real qiymat keltiraman.",
+        "Building modern applications with React, TypeScript, Next.js & TailwindCSS. Combining business insight with technical execution for real impact."
       ),
     },
   ];
 
+  // ── Real values from your resume ──
   const values = [
-    { Icon: Code2,     title: "Clean Code",                                     desc: t("O'qilishi oson, tushunarli va maintainable kod yozaman", "I write readable, understandable and maintainable code") },
-    { Icon: Lightbulb, title: t("Doimiy O'rganish", "Continuous Learning"),     desc: t("Har kuni yangi narsalarni o'rganishga intilaman", "I strive to learn new things every single day") },
-    { Icon: Target,    title: "User Experience",                                desc: t("Foydalanuvchi tajribasi har doim birinchi o'rinda", "User experience always comes first in my work") },
-    { Icon: Award,     title: t("Sifat va Standartlar", "Quality & Standards"), desc: t("Best practices va responsive design standartlariga amal qilaman", "I follow best practices and responsive design standards") },
+    { Icon: Target,    title: t("Ishonch va Natija", "Trust & Results"), desc: t("Har bir loyihada mijoz ishonchini birinchi o‘ringa qo‘yaman", "Prioritize trust-building and measurable results in every project") },
+    { Icon: Lightbulb, title: t("Doimiy Rivojlanish", "Continuous Growth"), desc: t("Har kuni yangi texnologiyalarni o‘rganib, yaxshilanishga intilaman", "Constantly learning new technologies and improving every day") },
+    { Icon: Award,     title: t("Sifat va Professionalizm", "Quality & Professionalism"), desc: t("Clean code, best practices va pixel-perfect dizayn", "Clean code, best practices, and pixel-perfect implementation") },
+    { Icon: Code2,     title: t("Biznes + Texnika", "Business + Tech"), desc: t("Operatsion tajribamni frontendga birlashtirib, haqiqiy muammolarni hal qilaman", "Bridging business operations with frontend to solve real problems") },
   ];
 
+  // ── Expertise areas from your resume ──
   const expertise = [
     {
-      title: "Frontend Development",
-      desc:  t("React.js va Next.js yordamida tez va responsive ilovalar yarataman", "Building fast, responsive applications with React.js and Next.js"),
-      tags:  ["React.js", "Next.js", "JavaScript ES6+"],
+      title: t("Frontend Development", "Frontend Development"),
+      desc: t("React, TypeScript va Next.js bilan zamonaviy SPA va SSR ilovalar yarataman", "Building modern SPA & SSR apps with React, TypeScript & Next.js"),
+      tags: ["React", "TypeScript", "Next.js", "Tailwind CSS"],
     },
     {
-      title: "UI/UX Implementation",
-      desc:  t("Dizayndan kodga — pixel-perfect interfeys va ajoyib UX", "From design to code — pixel-perfect interface and excellent UX"),
-      tags:  ["Tailwind CSS", "Responsive Design", "Animations"],
+      title: t("Trust-Focused UI/UX", "Trust-Focused UI/UX"),
+      desc: t("Ishonchni oshiradigan, mijozlarga yo‘naltirilgan interfeyslar va onboarding tajribasi", "Designing interfaces that build trust and seamless onboarding experiences"),
+      tags: ["User Onboarding", "Reputation Building", "Responsive Design"],
     },
     {
-      title: t("Performance va SEO", "Performance & SEO"),
-      desc:  t("Sayt tezligi, SEO optimizatsiya va Core Web Vitals", "Site speed, SEO optimization and Core Web Vitals"),
-      tags:  ["SEO", "Core Web Vitals", "Code Splitting"],
+      title: t("Business & Operations Insight", "Business & Operations Insight"),
+      desc: t("CRM, B2B sotuv, nizolar hal qilish va operatsiyalarni boshqarish tajribasi", "CRM management, B2B sales strategy, dispute resolution & operations"),
+      tags: ["CRM", "B2B Sales", "Operations Management"],
     },
   ];
 
-  const copy = async () => {
+  const copyPhone = async () => {
     try {
-      await navigator.clipboard.writeText(personalInfo.phone);
+      await navigator.clipboard.writeText("+998 99 968 55 04"); // ← your real number
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}
@@ -140,7 +138,7 @@ export default function About() {
     <section id="about" className="relative w-full overflow-hidden">
       <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:px-10 lg:py-32">
 
-        {/* ══════ HEADER — whileInView stagger, qayta ishlaydi ══════ */}
+        {/* HEADER */}
         <motion.div
           className="mb-16 sm:mb-20 lg:mb-24 text-center"
           variants={vStaggerWrap(0.1, 0)}
@@ -148,7 +146,6 @@ export default function About() {
           whileInView="visible"
           viewport={VP}
         >
-          {/* Eyebrow */}
           <motion.div variants={vStaggerChild} className="mb-5 flex items-center justify-center gap-3">
             <motion.div
               className="h-px bg-[#c8a96e]"
@@ -169,29 +166,27 @@ export default function About() {
             />
           </motion.div>
 
-          {/* Title */}
           <motion.h2 variants={vStaggerChild} className="ab-sans mb-4"
             style={{ fontSize: "clamp(2.2rem,5vw,4rem)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.08, color: "#0f0f0f" }}>
             {t("Salom, Men ", "Hello, I'm ")}
             <span style={{ background: "linear-gradient(135deg,#c8a96e 0%,#a8824a 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              {personalInfo.name}
+              Sanat Abdalov
             </span>
           </motion.h2>
 
-          {/* Subtitle */}
           <motion.p variants={vStaggerChild}
             className="ab-sans mx-auto max-w-xl text-base leading-relaxed text-[#6b6b6b] sm:text-lg">
-            {personalInfo.title}
+            {t("Frontend Developer | Operations & Sales Specialist", "Frontend Developer | Operations & Sales Specialist")}
           </motion.p>
         </motion.div>
 
-        {/* ══════ MAIN GRID ══════ */}
+        {/* MAIN GRID */}
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-10 mb-16 sm:mb-20">
 
           {/* LEFT — Bio + Contact */}
           <div className="flex flex-col gap-5">
 
-            {/* Bio card — FadeIn once=false */}
+            {/* Bio */}
             <FadeIn delay={0} duration={650} y={28} ease={EASE.smooth} once={false} threshold={0.06}>
               <motion.div className="ab-card relative overflow-hidden rounded-2xl p-6 sm:p-8" whileHover={hLift}>
                 <div aria-hidden className="ab-shine" />
@@ -199,23 +194,21 @@ export default function About() {
                 <CardHead icon={<Briefcase size={16} strokeWidth={1.8} className="text-white" />}>
                   {t("Mening Hikoyam", "My Story")}
                 </CardHead>
-                {/* Bio paragraphs — stagger on scroll */}
                 <motion.div
-                  className="space-y-3 text-sm leading-[1.8] text-[#5a5a5a] sm:text-[15px]"
-                  style={{ fontFamily: "'DM Sans',system-ui,sans-serif" }}
+                  className="space-y-4 text-sm leading-[1.8] text-[#5a5a5a] sm:text-[15px]"
                   variants={vStaggerWrap(0.12, 0.1)}
                   initial="hidden"
                   whileInView="visible"
                   viewport={VP_SM}
                 >
-                  {personalInfo.bio.map((p, i) => (
+                  {bio.map((p, i) => (
                     <motion.p key={i} variants={vStaggerChild}>{p}</motion.p>
                   ))}
                 </motion.div>
               </motion.div>
             </FadeIn>
 
-            {/* Contact card — FadeIn once=false */}
+            {/* Contact */}
             <FadeIn delay={110} duration={650} y={28} ease={EASE.smooth} once={false} threshold={0.06}>
               <motion.div className="ab-card relative overflow-hidden rounded-2xl p-6 sm:p-8" whileHover={hLift}>
                 <div aria-hidden className="ab-shine" />
@@ -231,30 +224,26 @@ export default function About() {
                 >
                   <motion.div variants={vStaggerChild}>
                     <ContactRow icon={<Mail size={14} strokeWidth={1.8} className="text-[#c8a96e]" />} label="Email">
-                      <a href={`mailto:${personalInfo.email}`}
+                      <a href="mailto:sanatabdalov19@gmail.com"
                         className="ab-sans break-all text-sm font-medium text-[#0f0f0f] transition-colors hover:text-[#c8a96e] sm:text-base">
-                        {personalInfo.email}
+                        sanatabdalov19@gmail.com
                       </a>
                     </ContactRow>
                   </motion.div>
                   <motion.div variants={vStaggerChild}>
                     <ContactRow icon={<Phone size={14} strokeWidth={1.8} className="text-[#c8a96e]" />} label={t("Telefon", "Phone")}>
                       <div className="flex items-center gap-2.5">
-                        <a href={`tel:${personalInfo.phone}`}
+                        <a href="tel:+998999685504"
                           className="ab-sans text-sm font-medium text-[#0f0f0f] transition-colors hover:text-[#c8a96e] sm:text-base">
-                          {personalInfo.phone}
+                          +998 99 968 55 04
                         </a>
                         <motion.button
-                          onClick={copy}
-                          aria-label="Copy phone"
+                          onClick={copyPhone}
                           className="cursor-pointer flex h-7 w-7 items-center justify-center rounded-lg border border-[#e0dbd0] bg-[#f6f2ec]"
-                          whileHover={{ scale: 1.12, borderColor: "rgba(200,169,110,0.5)", transition: { duration: 0.2 } }}
+                          whileHover={{ scale: 1.12, borderColor: "rgba(200,169,110,0.5)" }}
                           whileTap={{ scale: 0.9 }}
                         >
-                          {copied
-                            ? <Check size={12} className="text-emerald-500" />
-                            : <Copy  size={12} className="text-[#9a9a9a]"  />
-                          }
+                          {copied ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} className="text-[#9a9a9a]" />}
                         </motion.button>
                       </div>
                     </ContactRow>
@@ -262,7 +251,7 @@ export default function About() {
                   <motion.div variants={vStaggerChild}>
                     <ContactRow icon={<MapPin size={14} strokeWidth={1.8} className="text-[#c8a96e]" />} label={t("Joylashuv", "Location")}>
                       <span className="ab-sans text-sm font-medium text-[#0f0f0f] sm:text-base">
-                        {personalInfo.location}
+                        Tashkent, Uzbekistan
                       </span>
                     </ContactRow>
                   </motion.div>
@@ -271,7 +260,7 @@ export default function About() {
             </FadeIn>
           </div>
 
-          {/* RIGHT — Journey, FadeIn once=false + inner stagger */}
+          {/* RIGHT — Journey */}
           <FadeIn delay={70} duration={680} y={28} ease={EASE.smooth} once={false} threshold={0.06}>
             <motion.div className="ab-card relative overflow-hidden rounded-2xl p-6 sm:p-8 h-full" whileHover={hLiftSm}>
               <div aria-hidden className="ab-shine" />
@@ -280,9 +269,7 @@ export default function About() {
               </CardHead>
 
               <div className="relative">
-                {/* vertical timeline line */}
                 <motion.div
-                  aria-hidden
                   className="absolute left-[19px] top-5 w-px"
                   initial={{ height: 0 }}
                   whileInView={{ height: "calc(100% - 28px)" }}
@@ -304,13 +291,13 @@ export default function About() {
                       className="relative flex gap-5 pb-8 last:pb-0"
                       variants={vSlideRight}
                       custom={i * 0.08}
-                      whileHover={{ x: 5, transition: { duration: 0.28, ease: [0.34, 1.56, 0.64, 1] } }}
+                      whileHover={{ x: 5 }}
                     >
                       <div className="relative z-10 flex-shrink-0 mt-0.5">
                         <motion.div
                           className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#c8a96e]"
                           style={{ background: "#faf9f6", boxShadow: "0 0 0 4px rgba(200,169,110,0.10)" }}
-                          whileHover={{ scale: 1.12, boxShadow: "0 0 0 6px rgba(200,169,110,0.18)", transition: { duration: 0.25 } }}
+                          whileHover={{ scale: 1.12, boxShadow: "0 0 0 6px rgba(200,169,110,0.18)" }}
                         >
                           <span className="ab-mono text-[11px] font-bold text-[#c8a96e]">
                             {String(i + 1).padStart(2, "0")}
@@ -321,8 +308,7 @@ export default function About() {
                         <span className="ab-mono mb-1 block text-[11px] font-semibold tracking-[0.12em] uppercase text-[#c8a96e]">
                           {step.year}
                         </span>
-                        <h4 className="ab-sans mb-1.5 text-[15px] font-bold text-[#0f0f0f] sm:text-base"
-                          style={{ letterSpacing: "-0.015em" }}>
+                        <h4 className="ab-sans mb-1.5 text-[15px] font-bold text-[#0f0f0f] sm:text-base">
                           {step.title}
                         </h4>
                         <p className="ab-sans text-[13px] leading-relaxed text-[#6b6b6b] sm:text-sm">
@@ -337,87 +323,47 @@ export default function About() {
           </FadeIn>
         </div>
 
-        {/* ══════ VALUES ══════ */}
+        {/* VALUES */}
         <FadeIn delay={0} duration={500} y={14} ease={EASE.smooth} once={false} threshold={0.1}>
           <AbSectionLabel>{t("Qadriyatlarim", "My Values")}</AbSectionLabel>
         </FadeIn>
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-16 sm:mb-20">
           {values.map(({ Icon, title, desc }, i) => (
-            <FadeIn
-              key={i}
-              delay={i * 80}
-              duration={560}
-              y={22}
-              scale={0.93}
-              ease={EASE.spring}
-              once={false}
-              threshold={0.06}
-            >
-              <motion.div
-                className="ab-card value-card relative overflow-hidden rounded-2xl p-5 sm:p-6 h-full"
-                whileHover={{ y: -5, transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } }}
-              >
+            <FadeIn key={i} delay={i * 80} duration={560} y={22} scale={0.93} ease={EASE.spring} once={false} threshold={0.06}>
+              <motion.div className="ab-card value-card relative overflow-hidden rounded-2xl p-5 sm:p-6 h-full" whileHover={{ y: -5 }}>
                 <div aria-hidden className="ab-shine" />
-                <div aria-hidden
-                  className="value-glow absolute -bottom-4 -right-4 h-20 w-20 rounded-full opacity-0"
-                  style={{ background: "rgba(200,169,110,0.18)", filter: "blur(24px)" }}
-                />
-                <motion.span
-                  className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f0f0f]"
-                  whileHover={{ rotate: -8, scale: 1.1, transition: { duration: 0.28, ease: [0.34, 1.56, 0.64, 1] } }}
-                >
+                <div aria-hidden className="value-glow absolute -bottom-4 -right-4 h-20 w-20 rounded-full opacity-0" style={{ background: "rgba(200,169,110,0.18)", filter: "blur(24px)" }} />
+                <motion.span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f0f0f]" whileHover={{ rotate: -8, scale: 1.1 }}>
                   <Icon size={16} strokeWidth={1.8} className="text-white" />
                 </motion.span>
-                <h4 className="ab-sans mb-2 text-sm font-bold text-[#0f0f0f] sm:text-[15px]"
-                  style={{ letterSpacing: "-0.015em" }}>{title}</h4>
+                <h4 className="ab-sans mb-2 text-sm font-bold text-[#0f0f0f] sm:text-[15px]">{title}</h4>
                 <p className="ab-sans text-[12px] leading-relaxed text-[#6b6b6b] sm:text-[13px]">{desc}</p>
               </motion.div>
             </FadeIn>
           ))}
         </div>
 
-        {/* ══════ EXPERTISE ══════ */}
+        {/* EXPERTISE */}
         <FadeIn delay={0} duration={500} y={14} ease={EASE.smooth} once={false} threshold={0.1}>
           <AbSectionLabel>{t("Nima Qilaman", "What I Do")}</AbSectionLabel>
         </FadeIn>
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {expertise.map((item, i) => (
-            <FadeIn
-              key={i}
-              delay={i * 95}
-              duration={640}
-              y={26}
-              ease={EASE.smooth}
-              once={false}
-              threshold={0.06}
-            >
-              <motion.div
-                className="ab-card expertise-card relative overflow-hidden rounded-2xl p-6 sm:p-8 h-full"
-                whileHover={{ y: -4, transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } }}
-              >
+            <FadeIn key={i} delay={i * 95} duration={640} y={26} ease={EASE.smooth} once={false} threshold={0.06}>
+              <motion.div className="ab-card expertise-card relative overflow-hidden rounded-2xl p-6 sm:p-8 h-full" whileHover={{ y: -4 }}>
                 <div aria-hidden className="ab-shine" />
                 <div aria-hidden className="expertise-line absolute inset-x-0 top-0 h-[2px] rounded-t-2xl" />
-                <h4 className="ab-sans mb-3 text-base font-bold text-[#0f0f0f] sm:text-lg"
-                  style={{ letterSpacing: "-0.02em" }}>{item.title}</h4>
+                <h4 className="ab-sans mb-3 text-base font-bold text-[#0f0f0f] sm:text-lg">{item.title}</h4>
                 <p className="ab-sans mb-5 text-sm leading-relaxed text-[#6b6b6b]">{item.desc}</p>
-
-                {/* Tags — stagger on scroll */}
-                <motion.div
-                  className="flex flex-wrap gap-2"
-                  variants={vStaggerWrap(0.07, 0.1)}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={VP_SM}
-                >
+                <motion.div className="flex flex-wrap gap-2" variants={vStaggerWrap(0.07, 0.1)} initial="hidden" whileInView="visible" viewport={VP_SM}>
                   {item.tags.map(tag => (
                     <motion.span
                       key={tag}
                       variants={vScaleIn}
                       className="ab-mono rounded-lg border border-[#e0dbd0] bg-white/60 px-2.5 py-1 text-[11px] font-medium text-[#5a5a5a] transition-colors duration-200 hover:border-[#c8a96e]/40 hover:text-[#0f0f0f]"
-                      whileHover={{ scale: 1.06, y: -1, transition: { duration: 0.18 } }}
-                      whileTap={{ scale: 0.96 }}
+                      whileHover={{ scale: 1.06, y: -1 }}
                     >
                       {tag}
                     </motion.span>
@@ -430,6 +376,7 @@ export default function About() {
 
       </div>
 
+      {/* Style (unchanged) */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
 
@@ -471,7 +418,7 @@ export default function About() {
   );
 }
 
-/* ── Helpers ── */
+/* Helpers (unchanged) */
 const GoldTopBar = () => (
   <div aria-hidden className="absolute inset-x-0 top-0 h-[2px] rounded-t-2xl"
     style={{ background: "linear-gradient(90deg,#c8a96e,#a8824a,transparent)" }} />
