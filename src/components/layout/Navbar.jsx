@@ -49,12 +49,33 @@ export default function Navbar() {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 80, behavior: "smooth" });
     close();
   }, [close]);
-  const download = useCallback(() => {
-    const a = Object.assign(document.createElement("a"), {
-      href: "/UlugbekGofurjonov.pdf", download: "Ulug'bek G'ofurjonov Frontend Developer Resume.pdf",
-    });
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    close();
+  
+  const download = useCallback(async () => {
+    try {
+      const response = await fetch("/Sanat-Adalov-Resume.pdf");
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Sanat Adalov - Frontend Developer Resume.pdf";  // forces save
+      document.body.appendChild(link);
+      link.click();
+
+      // Clean up
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      close();
+    } catch (err) {
+      console.error("Resume download error:", err);
+      alert("Failed to download resume. Check console or try again.");
+    }
   }, [close]);
 
   const cvLabel = language === "uz" ? "Resume" : "Resume";
@@ -203,7 +224,7 @@ export default function Navbar() {
             </button>
           </div>
           <p className="mt-3 text-center text-[10px] uppercase tracking-widest" style={{ fontFamily:"'DM Mono',monospace", color:"rgba(200,169,110,0.5)" }}>
-            UG Portfolio © {new Date().getFullYear()}
+            SA Portfolio © {new Date().getFullYear()}
           </p>
         </div>
       </div>
