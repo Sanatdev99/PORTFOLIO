@@ -52,14 +52,17 @@ export default function Navbar() {
   
 const download = useCallback(async () => {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}Sanat-Adalov-Resume.pdf`);
+    const pdfUrl = `${import.meta.env.BASE_URL}Sanat-Adalov-Resume.pdf`;
+    console.log("Trying to fetch:", pdfUrl);
+
+    const response = await fetch(pdfUrl);
 
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
     const blob = await response.blob();
-    console.log("✅ Downloaded size:", blob.size, "bytes");
+    console.log("✅ Success! Size:", blob.size, "bytes");
 
     const url = window.URL.createObjectURL(blob);
 
@@ -75,11 +78,10 @@ const download = useCallback(async () => {
 
     close?.();
   } catch (err) {
-    console.error("❌ Resume download failed:", err);
-    alert("Failed to download resume. Check console (F12).");
+    console.error("❌ Failed:", err.message);
+    alert("Download failed. Check console (F12)");
   }
 }, [close]);
-
 
   const cvLabel = language === "uz" ? "Resume" : "Resume";
 
