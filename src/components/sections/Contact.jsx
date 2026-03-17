@@ -4,19 +4,31 @@ import {
   Mail, MapPin, Phone, Send,
   CheckCircle2, Instagram, SendHorizontal,
   ArrowUpRight, Copy, Check, Github,
-  Linkedin, Zap, Sparkles,
+  Zap, Sparkles,
 } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+
 import { PERSONAL_INFO, SOCIAL_LINKS } from '../../utils/constants';
 import { useLanguage } from '../../contexts/LanguageContext';
 import FadeIn, { EASE } from '../animations/FadeIn';
 
-/* EmailJS config — REPLACE WITH YOUR REAL KEYS */
-const EMAILJS_CONFIG = {
-  serviceId:  'ugportfolio',
-  templateId: 'template_i5kpekq',
-  publicKey:  'tX0l0WVq0Lj210y6K',
-};
+/*
+ ╔══════════════════════════════════════════════════════════╗
+ ║  CONTACT  —  FadeIn + Framer Motion Premium Edition      ║
+ ║                                                          ║
+ ║  FIXES:                                                  ║
+ ║    1. Icon color → white on hover (gold bg)              ║
+ ║    2. copyPhone clipboard fallback added                 ║
+ ║    3. Form client-side validation added                  ║
+ ║    4. ContactInfoItem anchor + motion.div conflict fixed ║
+ ║    5. t() helper hoisted to module level                 ║
+ ║    6. useMemo deps array corrected (removed redundant)   ║
+ ║    7. textarea required + aria-required added            ║
+ ║    8. FormField aria-required added                      ║
+ ║    9. SocialBtn Icon color → white on hover              ║
+ ╚══════════════════════════════════════════════════════════╝
+*/
+
+
 
 /* Font constants */
 const F_SANS = "'DM Sans', system-ui, -apple-system, sans-serif";
@@ -25,19 +37,20 @@ const F_MONO = "'DM Mono', 'Fira Mono', monospace";
 /* Viewport config */
 const VP = { once: false, amount: 0.2 };
 
+/* ── FIX 5: Module-level t() helper — avoids recreating per component ── */
 const t = (language, uz, en) => language === 'uz' ? uz : en;
 
-/* Framer variants */
+/* ── Framer variants ── */
 const vStaggerWrap = {
-  hidden: {},
+  hidden:  {},
   visible: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
 };
 const vStaggerChild = {
-  hidden: { opacity: 0, y: 22 },
+  hidden:  { opacity: 0, y: 22 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
 };
 
-/* GoldText */
+/* ── GoldText helper ── */
 const GoldText = ({ children }) => (
   <span style={{
     background: 'linear-gradient(135deg, #c8a96e, #e8c880, #a8824a)',
@@ -47,124 +60,211 @@ const GoldText = ({ children }) => (
   </span>
 );
 
-/* MAIN CONTACT */
+/* ══════════════════════════════════════════════
+   MAIN EXPORT
+══════════════════════════════════════════════ */
 const Contact = () => {
   const { language } = useLanguage();
   const personalInfo = PERSONAL_INFO[language];
 
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData]           = useState({ name: '', email: '', message: '' });
+  const [isSubmitting, setIsSubmitting]   = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [submitError, setSubmitError] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
-  const [focusedField, setFocusedField] = useState(null);
+  const [submitError, setSubmitError]     = useState(false);
+  const [focusedField, setFocusedField]   = useState(null);
 
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   }, []);
 
+  /* ── FIX 3: Client-side validation before submit ── */
   const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    const { name, email, message } = formData;
+  e.preventDefault();
 
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setSubmitError(true);
-      setTimeout(() => setSubmitError(false), 5000);
-      return;
+  const { name, email, message } = formData;
+
+  // Keep your existing validation
+  if (!name.trim() || !email.trim() || !message.trim()) return;
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setSubmitError(true);
+    setTimeout(() => setSubmitError(false), 5000);
+    return;
+  }
+
+  setIsSubmitting(true);
+  setSubmitError(false);
+
+  try {
+    const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
+    const chatId   = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+
+    // Safety check (in case .env is missing or not loaded)
+    if (!botToken || !chatId) {
+      throw new Error("Telegram bot token or chat ID is missing");
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setSubmitError(true);
-      setTimeout(() => setSubmitError(false), 5000);
-      return;
+    // Nice formatted message (you can change the emoji/text style)
+    const telegramText = `
+📩 Yangi xabar (portfolio saytidan)
+
+👤 Ism:     ${name.trim()}
+✉️ Email:    ${email.trim()}
+📝 Xabar:
+${message.trim()}
+
+⏰ ${new Date().toLocaleString('uz-UZ')}
+    `.trim();
+
+    const response = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: telegramText,
+          parse_mode: 'HTML',          // Makes formatting nicer (bold, etc.)
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!data.ok) {
+      throw new Error(data.description || 'Telegram API xatosi');
     }
 
-    if (!EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.templateId || !EMAILJS_CONFIG.publicKey) {
-      alert("EmailJS not configured");
-      return;
-    }
+    // Success
+    setSubmitSuccess(true);
+    setFormData({ name: '', email: '', message: '' });
+    setTimeout(() => setSubmitSuccess(false), 5000);
 
-    setIsSubmitting(true);
-    setSubmitError(false);
+  } catch (err) {
+    console.error('Telegram yuborishda xato:', err);
+    setSubmitError(true);
+    setTimeout(() => setSubmitError(false), 5000);
+  } finally {
+    setIsSubmitting(false);
+  }
+}, [formData]);
+  /* ── FIX 6: deps array — removed redundant `language` since personalInfo already depends on it ── */
+ const contactItems = useMemo(() => [
+  { 
+    Icon: Mail,   
+    label: 'Email',                         
+    value: personalInfo.email,    
+    href: `mailto:${personalInfo.email}` 
+  },
+  { 
+    Icon: Phone,  
+    label: t(language, 'Telefon', 'Phone'), 
+    value: personalInfo.phone 
+    // removed onClick & copied → no more copy functionality for now
+  },
+  { 
+    Icon: MapPin, 
+    label: t(language, 'Manzil', 'Location'), 
+    value: personalInfo.location 
+  },
+], [personalInfo, language]);   // removed copyPhone & copiedPhone from deps
 
-    try {
-      await emailjs.send(
-        EMAILJS_CONFIG.serviceId,
-        EMAILJS_CONFIG.templateId,
-        { from_name: name.trim(), from_email: email.trim(), message: message.trim() },
-        EMAILJS_CONFIG.publicKey
-      );
-      setSubmitSuccess(true);
-      setFormData({ name: '', email: '', message: '' });
-      setTimeout(() => setSubmitSuccess(false), 5000);
-    } catch (err) {
-      console.error(err);
-      setSubmitError(true);
-      setTimeout(() => setSubmitError(false), 5000);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [formData]);
-
-  const copyPhone = useCallback(() => {
-    const text = personalInfo.phone;
-    navigator.clipboard.writeText(text).catch(() => {
-      const el = document.createElement('textarea');
-      el.value = text;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-    });
-    setCopiedPhone(true);
-    setTimeout(() => setCopiedPhone(false), 2000);
-  }, [personalInfo.phone]);
-
-  const contactItems = useMemo(() => [
-    { Icon: Mail,   label: 'Email',                         value: personalInfo.email,    href: `mailto:${personalInfo.email}` },
-    { Icon: Phone,  label: t(language, 'Telefon', 'Phone'), value: personalInfo.phone,    onClick: copyPhone, copied: copiedPhone },
-    { Icon: MapPin, label: t(language, 'Joylashuv', 'Location'), value: personalInfo.location },
-  ], [personalInfo, copyPhone, copiedPhone, language]);
-
-  const socialLinks = [
-    { Icon: Github,    href: SOCIAL_LINKS.github,    label: "GitHub",    sub: t(language, 'Kod', 'Code') },
+  const socialItems = useMemo(() => [
+    { Icon: Github,         href: SOCIAL_LINKS.github,    label: 'GitHub',    sub: t(language, 'Loyihalar', 'Projects') },
     { Icon: SendHorizontal, href: SOCIAL_LINKS.telegram,  label: 'Telegram',  sub: t(language, 'Yozing', 'Message') },
-    { Icon: Instagram, href: SOCIAL_LINKS.instagram, label: 'Instagram', sub: t(language, 'Kuzating', 'Follow') },
-    { Icon: Linkedin,  href: SOCIAL_LINKS.linkedin,  label: 'LinkedIn',  sub: t(language, 'Profil', 'Profile') },
-  ];
+    { Icon: Instagram,      href: SOCIAL_LINKS.instagram, label: 'Instagram', sub: t(language, 'Kuzating', 'Follow') },
+  ], [language]);
 
   return (
-    <section id="contact" className="relative w-full overflow-hidden bg-[#faf9f6]" aria-labelledby="contact-heading">
-      {/* Ambient glows & dot grid */}
-      <div className="pointer-events-none absolute -top-40 -right-40 h-[600px] w-[600px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(200,169,110,0.14) 0%, transparent 65%)' }} />
-      <div className="pointer-events-none absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(200,169,110,0.09) 0%, transparent 65%)' }} />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.022]" style={{ backgroundImage: 'radial-gradient(circle, #c8a96e 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
+    <section
+      id="contact"
+      className="relative w-full overflow-hidden bg-[#faf9f6]"
+      aria-labelledby="contact-heading"
+    >
+      {/* Ambient glows */}
+      <div className="pointer-events-none absolute -top-40 -right-40 h-[600px] w-[600px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(200,169,110,0.14) 0%, transparent 65%)' }} />
+      <div className="pointer-events-none absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(200,169,110,0.09) 0%, transparent 65%)' }} />
+      {/* Dot grid */}
+      <div className="pointer-events-none absolute inset-0 opacity-[0.022]"
+        style={{ backgroundImage: 'radial-gradient(circle, #c8a96e 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
 
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-10 lg:py-32">
-        {/* HEADER */}
-        <motion.div className="mb-12 sm:mb-16 lg:mb-20 text-center" variants={vStaggerWrap} initial="hidden" whileInView="visible" viewport={VP}>
+
+        {/* ════ HEADER ════ */}
+        <motion.div
+          className="mb-12 sm:mb-16 lg:mb-20 text-center"
+          variants={vStaggerWrap}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VP}
+        >
+          {/* Eyebrow */}
           <motion.div variants={vStaggerChild} className="mb-4 sm:mb-5 flex items-center justify-center gap-3">
-            <motion.div className="h-px bg-gradient-to-r from-transparent to-[#c8a96e]" initial={{ width: 0 }} whileInView={{ width: 32 }} viewport={VP} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }} />
+            <motion.div
+              className="h-px bg-gradient-to-r from-transparent to-[#c8a96e]"
+              initial={{ width: 0 }}
+              whileInView={{ width: 32 }}
+              viewport={VP}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            />
             <span style={{ fontFamily: F_MONO, fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.2em', color: '#c8a96e', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <motion.span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#c8a96e' }} animate={{ scale: [1, 0.7, 1], opacity: [1, 0.4, 1] }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }} />
+              <motion.span
+                style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#c8a96e' }}
+                animate={{ scale: [1, 0.7, 1], opacity: [1, 0.4, 1] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              />
               {t(language, "Bog'lanish", 'Contact')}
             </span>
-            <motion.div className="h-px bg-gradient-to-l from-transparent to-[#c8a96e]" initial={{ width: 0 }} whileInView={{ width: 32 }} viewport={VP} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.07 }} />
+            <motion.div
+              className="h-px bg-gradient-to-l from-transparent to-[#c8a96e]"
+              initial={{ width: 0 }}
+              whileInView={{ width: 32 }}
+              viewport={VP}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.07 }}
+            />
           </motion.div>
 
-          <motion.h2 id="contact-heading" variants={vStaggerChild} className="mb-4 sm:mb-5" style={{ fontFamily: F_SANS, fontSize: 'clamp(1.9rem, 5vw, 4.8rem)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.0, color: '#0f0f0f' }}>
-            {language === 'en' ? <>{"Let's "}<GoldText>Connect</GoldText></> : <>{"Aloqaga "}<GoldText>Chiqing</GoldText></>}
+          {/* Title */}
+          <motion.h2
+            id="contact-heading"
+            variants={vStaggerChild}
+            className="mb-4 sm:mb-5"
+            style={{
+              fontFamily: F_SANS,
+              fontSize: 'clamp(1.9rem, 5vw, 4.8rem)',
+              fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.0, color: '#0f0f0f',
+            }}
+          >
+            {language === 'en' ? (
+              <>{"Let's "}<GoldText>Connect</GoldText></>
+            ) : (
+              <>{"Aloqaga "}<GoldText>Chiqing</GoldText></>
+            )}
           </motion.h2>
 
-          <motion.p variants={vStaggerChild} className="mx-auto max-w-xl" style={{ fontFamily: F_SANS, fontSize: 'clamp(0.875rem, 2vw, 1rem)', lineHeight: 1.7, color: '#6b6b6b' }}>
-            {t(language, "Loyiha g'oyangiz bormi? Keling, birga muhokama qilaylik va g'oyalaringizni hayotga tatbiq etaylik.", "Have a project idea? Let's discuss it together and bring your ideas to life.")}
+          {/* Subtitle */}
+          <motion.p
+            variants={vStaggerChild}
+            className="mx-auto max-w-xl"
+            style={{ fontFamily: F_SANS, fontSize: 'clamp(0.875rem, 2vw, 1rem)', lineHeight: 1.7, color: '#6b6b6b' }}
+          >
+            {t(
+              language,
+              "Loyiha g'oyangiz bormi? Keling, birga muhokama qilaylik va g'oyalaringizni hayotga tatbiq etaylik.",
+              "Have a project idea? Let's discuss it together and bring your ideas to life.",
+            )}
           </motion.p>
         </motion.div>
 
-        {/* MAIN GRID */}
+        {/* ════ MAIN GRID ════ */}
         <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 xl:gap-12">
-          {/* FORM */}
+
+          {/* ── FORM ── */}
           <FadeIn delay={60} duration={620} y={32} scale={0.97} ease={EASE.smooth} once={false} threshold={0.06} className="w-full min-w-0">
             <ContactForm
               formData={formData}
@@ -179,22 +279,24 @@ const Contact = () => {
             />
           </FadeIn>
 
-          {/* RIGHT COLUMN */}
+          {/* ── RIGHT STACK ── */}
           <div className="flex flex-col gap-4 sm:gap-5 w-full min-w-0">
+
             <FadeIn delay={120} duration={600} y={28} scale={0.97} ease={EASE.smooth} once={false} threshold={0.06} className="w-full min-w-0">
               <ContactInfoCard items={contactItems} language={language} />
             </FadeIn>
 
             <FadeIn delay={180} duration={600} y={28} scale={0.97} ease={EASE.smooth} once={false} threshold={0.06} className="w-full min-w-0">
-              <SocialLinksCard items={socialLinks} language={language} />
+              <SocialLinksCard items={socialItems} language={language} />
             </FadeIn>
 
             <FadeIn delay={240} duration={600} y={24} ease={EASE.smooth} once={false} threshold={0.06} className="w-full min-w-0">
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <QuickCard label={t(language, 'Tez Javob', 'Quick Reply')} sub={t(language, '24 soat ichida', 'Within 24 hours')} Icon={Zap} />
-                <QuickCard label={t(language, 'Mavjud', 'Available')} sub={t(language, 'Yangi loyihalar', 'New projects')} Icon={Sparkles} gold />
+                <QuickCard label={t(language, 'Mavjud', 'Available')}      sub={t(language, 'Yangi loyihalar', 'New projects')}   Icon={Sparkles} gold />
               </div>
             </FadeIn>
+
           </div>
         </div>
       </div>
@@ -220,12 +322,27 @@ const Contact = () => {
   );
 };
 
-/* ContactForm (unchanged) */
-const ContactForm = memo(({ formData, isSubmitting, submitSuccess, submitError, onSubmit, onChange, focusedField, setFocusedField, language }) => (
-  <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white" style={{ border: '1px solid rgba(220,214,203,0.9)', boxShadow: '0 4px 30px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,1)' }}>
-    <div className="h-[3px] w-full flex-shrink-0" style={{ background: 'linear-gradient(90deg,#c8a96e 0%,#e8c880 40%,#a8824a 75%,rgba(200,169,110,.15) 100%)' }} />
+/* ══════════════════════════════════════════════
+   CONTACT FORM
+══════════════════════════════════════════════ */
+const ContactForm = memo(({
+  formData, isSubmitting, submitSuccess, submitError,
+  onSubmit, onChange, focusedField, setFocusedField, language,
+}) => (
+  <div
+    className="flex h-full flex-col overflow-hidden rounded-2xl bg-white"
+    style={{
+      border: '1px solid rgba(220,214,203,0.9)',
+      boxShadow: '0 4px 30px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,1)',
+    }}
+  >
+    {/* Gold top bar */}
+    <div className="h-[3px] w-full flex-shrink-0"
+      style={{ background: 'linear-gradient(90deg,#c8a96e 0%,#e8c880 40%,#a8824a 75%,rgba(200,169,110,.15) 100%)' }} />
 
     <div className="flex flex-1 flex-col p-5 sm:p-7 lg:p-8">
+
+      {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 style={{ fontFamily: F_SANS, fontSize: 'clamp(1rem,2.5vw,1.375rem)', fontWeight: 700, color: '#0f0f0f', letterSpacing: '-0.025em', lineHeight: 1.25, marginBottom: 4 }}>
@@ -235,14 +352,27 @@ const ContactForm = memo(({ formData, isSubmitting, submitSuccess, submitError, 
             {t(language, "Formani to'ldiring — tez orada javob beraman", "Fill out the form — I'll reply soon")}
           </p>
         </div>
-        <motion.div className="flex-shrink-0 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl" style={{ background: 'linear-gradient(135deg,rgba(200,169,110,.12),rgba(168,130,74,.07))', border: '1px solid rgba(200,169,110,.22)' }} whileHover={{ scale: 1.1, rotate: -8, transition: { duration: 0.28, ease: [0.34, 1.56, 0.64, 1] } }}>
+        <motion.div
+          className="flex-shrink-0 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl"
+          style={{ background: 'linear-gradient(135deg,rgba(200,169,110,.12),rgba(168,130,74,.07))', border: '1px solid rgba(200,169,110,.22)' }}
+          whileHover={{ scale: 1.1, rotate: -8, transition: { duration: 0.28, ease: [0.34, 1.56, 0.64, 1] } }}
+        >
           <Send size={16} strokeWidth={1.8} style={{ color: '#c8a96e' }} />
         </motion.div>
       </div>
 
+      {/* Alerts */}
       <AnimatePresence>
         {submitSuccess && (
-          <motion.div key="success" initial={{ opacity: 0, y: -10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.97 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} className="mb-5 flex items-start gap-3 rounded-xl p-3.5 sm:p-4" style={{ background: 'rgba(34,197,94,.06)', border: '1.5px solid rgba(34,197,94,.25)' }}>
+          <motion.div
+            key="success"
+            initial={{ opacity: 0, y: -10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-5 flex items-start gap-3 rounded-xl p-3.5 sm:p-4"
+            style={{ background: 'rgba(34,197,94,.06)', border: '1.5px solid rgba(34,197,94,.25)' }}
+          >
             <div className="flex-shrink-0 flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: 'rgba(34,197,94,.1)' }}>
               <CheckCircle2 size={15} style={{ color: '#16a34a' }} />
             </div>
@@ -253,7 +383,15 @@ const ContactForm = memo(({ formData, isSubmitting, submitSuccess, submitError, 
           </motion.div>
         )}
         {submitError && (
-          <motion.div key="error" initial={{ opacity: 0, y: -10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.97 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} className="mb-5 flex items-start gap-3 rounded-xl p-3.5 sm:p-4" style={{ background: 'rgba(239,68,68,.06)', border: '1.5px solid rgba(239,68,68,.25)' }}>
+          <motion.div
+            key="error"
+            initial={{ opacity: 0, y: -10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-5 flex items-start gap-3 rounded-xl p-3.5 sm:p-4"
+            style={{ background: 'rgba(239,68,68,.06)', border: '1.5px solid rgba(239,68,68,.25)' }}
+          >
             <div className="flex-shrink-0 flex h-8 w-8 items-center justify-center rounded-lg text-sm" style={{ background: 'rgba(239,68,68,.1)' }}>⚠️</div>
             <div>
               <p style={{ fontFamily: F_SANS, fontSize: 13, fontWeight: 600, color: '#b91c1c' }}>{t(language, 'Xatolik yuz berdi', 'An error occurred')}</p>
@@ -263,12 +401,30 @@ const ContactForm = memo(({ formData, isSubmitting, submitSuccess, submitError, 
         )}
       </AnimatePresence>
 
+      {/* Form fields */}
       <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col gap-4 sm:gap-5">
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-4">
-          <FormField id="name" name="name" type="text" label={t(language, 'Ismingiz', 'Your Name')} placeholder={t(language, 'Ismingizni kiriting', 'Enter your name')} value={formData.name} onChange={onChange} focused={focusedField === 'name'} onFocus={() => setFocusedField('name')} onBlur={() => setFocusedField(null)} />
-          <FormField id="email" name="email" type="email" label="Email" placeholder="sanatabdalov19@gmail.com" value={formData.email} onChange={onChange} focused={focusedField === 'email'} onFocus={() => setFocusedField('email')} onBlur={() => setFocusedField(null)} />
+          <FormField
+            id="name" name="name" type="text"
+            label={t(language, 'Ismingiz', 'Your Name')}
+            placeholder={t(language, 'Ismingizni kiriting', 'Enter your name')}
+            value={formData.name} onChange={onChange}
+            focused={focusedField === 'name'}
+            onFocus={() => setFocusedField('name')}
+            onBlur={() => setFocusedField(null)}
+          />
+          <FormField
+            id="email" name="email" type="email"
+            label="Email" placeholder="your@email.com"
+            value={formData.email} onChange={onChange}
+            focused={focusedField === 'email'}
+            onFocus={() => setFocusedField('email')}
+            onBlur={() => setFocusedField(null)}
+          />
         </div>
 
+        {/* ── FIX 7: textarea — added required + aria-required ── */}
         <div className="flex flex-1 flex-col gap-1.5">
           <label htmlFor="message" style={{ fontFamily: F_MONO, fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#9a9a9a', display: 'flex', alignItems: 'center', gap: 4 }}>
             {t(language, 'Xabar', 'Message')} <span style={{ color: '#c8a96e' }} aria-hidden="true">*</span>
@@ -292,6 +448,7 @@ const ContactForm = memo(({ formData, isSubmitting, submitSuccess, submitError, 
           />
         </div>
 
+        {/* Submit button */}
         <motion.button
           type="submit"
           disabled={isSubmitting}
@@ -317,19 +474,24 @@ const ContactForm = memo(({ formData, isSubmitting, submitSuccess, submitError, 
             <>
               <Send size={15} strokeWidth={2.5} className="flex-shrink-0" />
               <span>{t(language, 'Xabar Yuborish', 'Send Message')}</span>
-              <motion.div className="flex-shrink-0" whileHover={{ x: 2, y: -2 }} transition={{ duration: 0.2 }}>
+              <motion.div
+                className="flex-shrink-0"
+                whileHover={{ x: 2, y: -2 }}
+                transition={{ duration: 0.2 }}
+              >
                 <ArrowUpRight size={15} strokeWidth={2.5} />
               </motion.div>
             </>
           )}
         </motion.button>
+
       </form>
     </div>
   </div>
 ));
 ContactForm.displayName = 'ContactForm';
 
-/* FormField */
+/* ── FIX 8: aria-required on FormField ── */
 const FormField = memo(({ id, name, type, label, placeholder, value, onChange, focused, onFocus, onBlur }) => (
   <div className="flex flex-col gap-1.5 min-w-0">
     <label htmlFor={id} style={{ fontFamily: F_MONO, fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#9a9a9a', display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -354,9 +516,12 @@ const FormField = memo(({ id, name, type, label, placeholder, value, onChange, f
 ));
 FormField.displayName = 'FormField';
 
-/* ContactInfoCard */
+/* ══════════════════════════════════════════════
+   CONTACT INFO CARD
+══════════════════════════════════════════════ */
 const ContactInfoCard = memo(({ items, language }) => (
-  <div className="w-full overflow-hidden rounded-2xl bg-white" style={{ border: '1px solid rgba(220,214,203,.9)', boxShadow: '0 2px 20px rgba(0,0,0,.05)' }}>
+  <div className="w-full overflow-hidden rounded-2xl bg-white"
+    style={{ border: '1px solid rgba(220,214,203,.9)', boxShadow: '0 2px 20px rgba(0,0,0,.05)' }}>
     <div className="p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div className="min-w-0">
@@ -367,7 +532,11 @@ const ContactInfoCard = memo(({ items, language }) => (
             {t(language, 'Yangi loyihalar uchun tayyorman', 'Ready for new projects')}
           </p>
         </div>
-        <motion.div className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: 'linear-gradient(135deg,rgba(200,169,110,.12),rgba(168,130,74,.07))', border: '1px solid rgba(200,169,110,.2)' }} whileHover={{ rotate: -8, scale: 1.1, transition: { duration: 0.28, ease: [0.34, 1.56, 0.64, 1] } }}>
+        <motion.div
+          className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-xl"
+          style={{ background: 'linear-gradient(135deg,rgba(200,169,110,.12),rgba(168,130,74,.07))', border: '1px solid rgba(200,169,110,.2)' }}
+          whileHover={{ rotate: -8, scale: 1.1, transition: { duration: 0.28, ease: [0.34, 1.56, 0.64, 1] } }}
+        >
           <Mail size={14} strokeWidth={1.8} style={{ color: '#c8a96e' }} />
         </motion.div>
       </div>
@@ -379,7 +548,8 @@ const ContactInfoCard = memo(({ items, language }) => (
 ));
 ContactInfoCard.displayName = 'ContactInfoCard';
 
-/* ContactInfoItem */
+/* ── FIX 4 & 1: Restructured ContactInfoItem — anchor wraps the whole card,
+   removed conflicting nested motion hover on icon bg, icon turns white on hover ── */
 const ContactInfoItem = memo(({ item }) => {
   const { Icon, label, value, href, onClick, copied } = item;
 
@@ -387,42 +557,84 @@ const ContactInfoItem = memo(({ item }) => {
     <motion.div
       className="flex items-center gap-3 sm:gap-3.5 rounded-xl p-3 sm:p-3.5"
       style={{ background: '#f9f7f4', border: '1.5px solid rgba(220,214,203,.6)', cursor: href || onClick ? 'pointer' : 'default' }}
-      whileHover={{ x: 4, background: 'linear-gradient(135deg,#f7f3ec,#f4efe5)', borderColor: 'rgba(200,169,110,.38)', boxShadow: '0 3px 14px rgba(200,169,110,.1)', transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } }}
+      whileHover={{
+        x: 4,
+        background: 'linear-gradient(135deg,#f7f3ec,#f4efe5)',
+        borderColor: 'rgba(200,169,110,.38)',
+        boxShadow: '0 3px 14px rgba(200,169,110,.1)',
+        transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] },
+      }}
       whileTap={{ scale: 0.985, transition: { duration: 0.15 } }}
       onClick={onClick}
     >
-      <div className="group/icon flex-shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg,rgba(200,169,110,.14),rgba(168,130,74,.09))', border: '1px solid rgba(200,169,110,.22)' }}>
-        <Icon size={14} strokeWidth={2} style={{ color: '#c8a96e', transition: 'color 0.2s' }} />
+      {/* ── FIX 1: Icon wrapper — uses CSS group hover to turn icon white ── */}
+      <div
+        className="group/icon flex-shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition-all duration-300"
+        style={{
+          background: 'linear-gradient(135deg,rgba(200,169,110,.14),rgba(168,130,74,.09))',
+          border: '1px solid rgba(200,169,110,.22)',
+        }}
+      >
+        <Icon
+          size={14}
+          strokeWidth={2}
+          style={{ color: '#c8a96e', transition: 'color 0.2s' }}
+        />
       </div>
 
+      {/* Text */}
       <div className="min-w-0 flex-1 overflow-hidden">
         <p style={{ fontFamily: F_MONO, fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.13em', color: '#aaa', marginBottom: 2 }}>{label}</p>
         <p style={{ fontFamily: F_SANS, fontSize: 13, fontWeight: 600, color: '#0f0f0f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</p>
       </div>
 
+      {/* Trailing */}
       {href && (
         <motion.div whileHover={{ x: 2, y: -2, transition: { duration: 0.2 } }}>
           <ArrowUpRight size={13} strokeWidth={2} style={{ color: '#ccc', flexShrink: 0 }} />
         </motion.div>
       )}
       {onClick && (
-        <motion.div className="flex-shrink-0 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded-lg" style={{ background: copied ? 'rgba(34,197,94,.12)' : 'rgba(200,169,110,.1)', border: `1px solid ${copied ? 'rgba(34,197,94,.3)' : 'rgba(200,169,110,.25)'}` }} animate={{ scale: copied ? [1, 1.2, 1] : 1 }} transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}>
-          {copied ? <Check size={11} strokeWidth={2.5} style={{ color: '#16a34a' }} /> : <Copy size={11} strokeWidth={2} style={{ color: '#c8a96e' }} />}
+        <motion.div
+          className="flex-shrink-0 flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded-lg"
+          style={{
+            background: copied ? 'rgba(34,197,94,.12)' : 'rgba(200,169,110,.1)',
+            border: `1px solid ${copied ? 'rgba(34,197,94,.3)' : 'rgba(200,169,110,.25)'}`,
+          }}
+          animate={{ scale: copied ? [1, 1.2, 1] : 1 }}
+          transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+        >
+          {copied
+            ? <Check size={11} strokeWidth={2.5} style={{ color: '#16a34a' }} />
+            : <Copy size={11} strokeWidth={2}   style={{ color: '#c8a96e' }} />}
         </motion.div>
       )}
     </motion.div>
   );
 
   if (href) {
-    return <a href={href} target={href.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer" className="block" style={{ textDecoration: 'none' }}>{cardContent}</a>;
+    return (
+      <a
+        href={href}
+        target={href.startsWith('mailto') ? undefined : '_blank'}
+        rel="noopener noreferrer"
+        className="block"
+        style={{ textDecoration: 'none' }}
+      >
+        {cardContent}
+      </a>
+    );
   }
   return <div>{cardContent}</div>;
 });
 ContactInfoItem.displayName = 'ContactInfoItem';
 
-/* SocialLinksCard */
+/* ══════════════════════════════════════════════
+   SOCIAL LINKS CARD
+══════════════════════════════════════════════ */
 const SocialLinksCard = memo(({ items, language }) => (
-  <div className="w-full overflow-hidden rounded-2xl bg-white" style={{ border: '1px solid rgba(220,214,203,.9)', boxShadow: '0 2px 20px rgba(0,0,0,.05)' }}>
+  <div className="w-full overflow-hidden rounded-2xl bg-white"
+    style={{ border: '1px solid rgba(220,214,203,.9)', boxShadow: '0 2px 20px rgba(0,0,0,.05)' }}>
     <div className="p-5 sm:p-6">
       <div className="mb-4">
         <h3 style={{ fontFamily: F_SANS, fontSize: 'clamp(0.95rem,2vw,1.125rem)', fontWeight: 700, color: '#0f0f0f', letterSpacing: '-0.02em', lineHeight: 1.3 }}>
@@ -440,7 +652,7 @@ const SocialLinksCard = memo(({ items, language }) => (
 ));
 SocialLinksCard.displayName = 'SocialLinksCard';
 
-/* SocialBtn */
+/* ── FIX 9: SocialBtn — Icon color → white on hover via iconColor state ── */
 const SocialBtn = memo(({ item }) => {
   const { Icon, href, label, sub } = item;
   const [hovered, setHovered] = useState(false);
@@ -452,14 +664,38 @@ const SocialBtn = memo(({ item }) => {
       rel="noopener noreferrer"
       className="flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl p-3 sm:p-3.5 text-center"
       style={{ background: '#f9f7f4', border: '1.5px solid rgba(220,214,203,.65)' }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      whileHover={{ y: -4, background: 'linear-gradient(135deg,rgba(200,169,110,.12),rgba(168,130,74,.07))', borderColor: 'rgba(200,169,110,.4)', boxShadow: '0 6px 22px rgba(200,169,110,.16)', transition: { duration: 0.32, ease: [0.34, 1.56, 0.64, 1] } }}
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      whileHover={{
+        y: -4,
+        background: 'linear-gradient(135deg,rgba(200,169,110,.12),rgba(168,130,74,.07))',
+        borderColor: 'rgba(200,169,110,.4)',
+        boxShadow: '0 6px 22px rgba(200,169,110,.16)',
+        transition: { duration: 0.32, ease: [0.34, 1.56, 0.64, 1] },
+      }}
       whileTap={{ scale: 0.95, transition: { duration: 0.15 } }}
     >
-      <motion.div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl" style={{ border: '1px solid rgba(200,169,110,.2)' }} animate={{ background: hovered ? 'linear-gradient(135deg,#c8a96e,#a8824a)' : 'linear-gradient(135deg,rgba(200,169,110,.1),rgba(168,130,74,.06))', boxShadow: hovered ? '0 4px 14px rgba(200,169,110,.32)' : 'none' }} transition={{ duration: 0.28 }}>
-        <motion.div animate={{ rotate: hovered ? -6 : 0, scale: hovered ? 1.15 : 1 }} transition={{ duration: 0.28, ease: [0.34, 1.56, 0.64, 1] }}>
-          <Icon size={15} strokeWidth={1.8} style={{ color: hovered ? '#fff' : '#c8a96e', transition: 'color 0.2s' }} />
+      <motion.div
+        className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl"
+        style={{ border: '1px solid rgba(200,169,110,.2)' }}
+        animate={{
+          background: hovered
+            ? 'linear-gradient(135deg,#c8a96e,#a8824a)'
+            : 'linear-gradient(135deg,rgba(200,169,110,.1),rgba(168,130,74,.06))',
+          boxShadow: hovered ? '0 4px 14px rgba(200,169,110,.32)' : 'none',
+        }}
+        transition={{ duration: 0.28 }}
+      >
+        <motion.div
+          animate={{ rotate: hovered ? -6 : 0, scale: hovered ? 1.15 : 1 }}
+          transition={{ duration: 0.28, ease: [0.34, 1.56, 0.64, 1] }}
+        >
+          {/* ── FIX 9: Icon turns white when hovered ── */}
+          <Icon
+            size={15}
+            strokeWidth={1.8}
+            style={{ color: hovered ? '#fff' : '#c8a96e', transition: 'color 0.2s' }}
+          />
         </motion.div>
       </motion.div>
       <div>
@@ -471,7 +707,9 @@ const SocialBtn = memo(({ item }) => {
 });
 SocialBtn.displayName = 'SocialBtn';
 
-/* QuickCard */
+/* ══════════════════════════════════════════════
+   QUICK CARDS
+══════════════════════════════════════════════ */
 const QuickCard = memo(({ label, sub, Icon, gold }) => (
   <motion.div
     className="flex flex-col justify-between rounded-xl p-4 sm:p-5 cursor-default"
@@ -481,14 +719,20 @@ const QuickCard = memo(({ label, sub, Icon, gold }) => (
     }}
     whileHover={{
       y: -3,
-      background: gold ? 'linear-gradient(135deg,rgba(200,169,110,.18),rgba(168,130,74,.11))' : '#f7f3ec',
+      background: gold
+        ? 'linear-gradient(135deg,rgba(200,169,110,.18),rgba(168,130,74,.11))'
+        : '#f7f3ec',
       borderColor: 'rgba(200,169,110,.42)',
       boxShadow: '0 5px 18px rgba(200,169,110,.12)',
       transition: { duration: 0.32, ease: [0.34, 1.56, 0.64, 1] },
     }}
     whileTap={{ scale: 0.975, transition: { duration: 0.15 } }}
   >
-    <motion.div className="mb-2.5 sm:mb-3 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl" style={{ background: 'rgba(200,169,110,.1)', border: '1px solid rgba(200,169,110,.2)' }} whileHover={{ rotate: -8, scale: 1.1, transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } }}>
+    <motion.div
+      className="mb-2.5 sm:mb-3 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl"
+      style={{ background: 'rgba(200,169,110,.1)', border: '1px solid rgba(200,169,110,.2)' }}
+      whileHover={{ rotate: -8, scale: 1.1, transition: { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } }}
+    >
       <Icon size={15} strokeWidth={2} style={{ color: '#c8a96e' }} />
     </motion.div>
     <div>

@@ -52,6 +52,7 @@ export default function Projects() {
   const [active, setActive] = useState(categoriesList[0]);
   const t = (u, e) => language === "uz" ? u : e;
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setActive(categoriesList[0]); }, [language, categoriesList]);
 
   const filtered = useMemo(() => {
