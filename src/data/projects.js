@@ -9,11 +9,11 @@ export const projects = {
       id: 1,
       title: "Safe Side Transportation Platform",
       description: "AQSh avto-transport bozori uchun professional landing page va booking/so'rov tizimi. Ishonchni oshirish, mijozlarni silliq jalb qilish va yuqori bosimli bozorda raqobatchilardan ajralib turish uchun yaratilgan. Sole developer sifatida React + TailwindCSS bilan qurilgan.",
-      image: "/images/safe-side.jpg", // screenshot qo'shing (masalan homepage yoki booking form)
+      image: "/images/safe-side.jpg", 
       category: "Landing Page",
       technologies: ["React", "TypeScript", "Tailwind CSS", "Vercel"],
       demoUrl: "https://safesidetransportation.us/",
-      githubUrl: "https://github.com/sanatdev99", // repo bo'lsa aniq link qo'ying
+      githubUrl: "https://github.com/sanatdev99",
       impact: "Mijoz ishonchini oshirish + professional onboarding tajribasi"
     },
     {
@@ -24,7 +24,7 @@ export const projects = {
       category: "Frontend",
       technologies: ["React", "Tailwind CSS"],
       demoUrl: "https://catshop-by-sanat.vercel.app/",
-      githubUrl: "#", // agar repo bo'lsa qo'shing
+      githubUrl: "#", 
       impact: "Kategoriyali mahsulotlar + intuitiv UI tajribasi"
     },
     {

@@ -50,33 +50,36 @@ export default function Navbar() {
     close();
   }, [close]);
   
-  const download = useCallback(async () => {
-    try {
-      const response = await fetch("/Sanat-Adalov-Resume.pdf");
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
+const download = useCallback(async () => {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}Sanat-Adalov-Resume.pdf`);
 
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "Sanat Adalov - Frontend Developer Resume.pdf";  // forces save
-      document.body.appendChild(link);
-      link.click();
-
-      // Clean up
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      close();
-    } catch (err) {
-      console.error("Resume download error:", err);
-      alert("Failed to download resume. Check console or try again.");
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
     }
-  }, [close]);
+
+    const blob = await response.blob();
+    console.log("✅ Downloaded size:", blob.size, "bytes");
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Sanat Adalov - Frontend Developer Resume.pdf";
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+    close?.();
+  } catch (err) {
+    console.error("❌ Resume download failed:", err);
+    alert("Failed to download resume. Check console (F12).");
+  }
+}, [close]);
+
 
   const cvLabel = language === "uz" ? "Resume" : "Resume";
 

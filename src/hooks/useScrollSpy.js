@@ -66,6 +66,7 @@ export const useScrollSpy = (sectionIds = [], offset = 80) => {
     };
 
     // Boshlang'ich holat
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActiveSection(getActive());
 
     window.addEventListener("scroll", onScroll, { passive: true });
